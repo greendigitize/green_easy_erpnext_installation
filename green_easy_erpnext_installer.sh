@@ -18,7 +18,7 @@ set -Eeuo pipefail
 #                       first and is never dropped or recreated.
 
 APP_NAME="Green ERPNext Installer"
-APP_VERSION="4.0.2"
+APP_VERSION="4.0.3"
 FRAPPE_REPO="https://github.com/frappe/frappe.git"
 ERPNEXT_REPO="https://github.com/frappe/erpnext.git"
 PAYMENTS_REPO="https://github.com/frappe/payments.git"
@@ -491,7 +491,11 @@ setup_frappe_user() {
   sudo chmod 0755 "$bootstrap"
   info "Switching installer execution to $FRAPPE_USER."
   trap - EXIT
-  exec sudo -iu "$FRAPPE_USER" env GREEN_DEDICATED_USER=1 GREEN_LOCK_INHERITED=1 GREEN_UI_OWNER=1 bash "$bootstrap" "${ORIG_ARGS[@]}" </dev/tty
+  # stdin, stdout and stderr all go to the real terminal. With stdout left on the
+  # bootstrap log pipe, newer sudo builds (sudo-rs on recent Ubuntu, use_pty)
+  # relay the child's menu text late or not at all, so the version menu and
+  # prompts were invisible. The child writes its own log file.
+  exec sudo -iu "$FRAPPE_USER" env GREEN_DEDICATED_USER=1 GREEN_LOCK_INHERITED=1 GREEN_UI_OWNER=1 bash "$bootstrap" "${ORIG_ARGS[@]}" </dev/tty >/dev/tty 2>&1
 }
 
 # ---------- fresh install: settings ----------
