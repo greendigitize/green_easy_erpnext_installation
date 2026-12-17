@@ -164,7 +164,7 @@ MARIADB_REPO_VERSION=""
 PYTHON_BIN=""
 
 # Official app repositories. Custom apps are read from the app's own git remote
-# or from ~/.green-erpnext-installer/app-sources.conf (app  git-url  branch).
+# or from ~/.green_easy_erpnext_installer/app-sources.conf (app  git-url  branch).
 declare -A APP_REPO CUSTOM_BRANCH
 APP_REPO[frappe]="$FRAPPE_REPO"
 APP_REPO[erpnext]="$ERPNEXT_REPO"
@@ -484,8 +484,8 @@ setup_frappe_user() {
   ok "Dedicated account, sudoers syntax, actual sudo execution and home traversal validated."
 
   # Re-enter once as the Frappe user, attached to the real TTY.
-  [[ -f "${BASH_SOURCE[0]}" ]] || die "Run the installer from a saved file (bash green_erpnext_installer.sh), not through a pipe."
-  local bootstrap="/tmp/green_erpnext_installer_reexec.sh"
+  [[ -f "${BASH_SOURCE[0]}" ]] || die "Run the installer from a saved file (bash green_easy_erpnext_installer.sh), not through a pipe."
+  local bootstrap="/tmp/green_easy_erpnext_installer_reexec.sh"
   sudo cp -- "${BASH_SOURCE[0]}" "$bootstrap"
   sudo chown "$FRAPPE_USER:$FRAPPE_USER" "$bootstrap"
   sudo chmod 0755 "$bootstrap"
@@ -1417,7 +1417,7 @@ final_checks() {
   echo "    cd $BENCH_DIR"
   echo "    bench --site $SITE_NAME list-apps"
   echo "    bench --site $SITE_NAME migrate"
-  echo "    bash green_erpnext_installer.sh --repair     # after any crash"
+  echo "    bash green_easy_erpnext_installer.sh --repair     # after any crash"
 }
 
 # =====================================================================
@@ -2043,10 +2043,10 @@ fresh_flow() {
 
 usage() {
   echo "$APP_NAME $APP_VERSION"
-  echo "Usage: bash green_erpnext_installer.sh            # menu (new install / repair)"
-  echo "       bash green_erpnext_installer.sh --repair   # repair / recover an existing bench"
-  echo "       bash green_erpnext_installer.sh --version"
-  echo "       bash green_erpnext_installer.sh --help"
+  echo "Usage: bash green_easy_erpnext_installer.sh            # menu (new install / repair)"
+  echo "       bash green_easy_erpnext_installer.sh --repair   # repair / recover an existing bench"
+  echo "       bash green_easy_erpnext_installer.sh --version"
+  echo "       bash green_easy_erpnext_installer.sh --help"
 }
 
 main() {
