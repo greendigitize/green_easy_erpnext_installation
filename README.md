@@ -11,9 +11,9 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/ERPNext-v15%20%7C%20v16-2490EF" alt="ERPNext v15 | v16">
-  <img src="https://img.shields.io/badge/Ubuntu-24.04-E95420" alt="Ubuntu 24.04">
+  <img src="https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04.1%20%7C%2026.10-E95420" alt="Ubuntu 24.04 | 26.04.1 | 26.10">
   <img src="https://img.shields.io/badge/Debian-13-A81D33" alt="Debian 13">
-  <img src="https://img.shields.io/badge/Installer-v4.0.2-2E7D32" alt="Installer v4.0.2">
+  <img src="https://img.shields.io/badge/Installer-v4.0.3-2E7D32" alt="Installer v4.0.3">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
 </p>
 
@@ -44,7 +44,7 @@
 - Version-aware: picks the right Frappe branch, Python, Node.js and MariaDB for ERPNext **v15** or **v16**
 - Creates (or reuses) a dedicated Linux user for Frappe, with a validated sudo rule
 - Isolated Python via `uv` and Node.js via `nvm` — the system Python is never changed
-- MariaDB from the OS when compatible; official MariaDB 11.8 repository only when needed (v16 on Ubuntu 24.04)
+- MariaDB from the OS when compatible; official MariaDB 11.8 repository only when needed (v16 on Ubuntu 24.04). Ubuntu 26.04 / 26.04.1 and Debian 13 already ship MariaDB 11.8
 - Patched-Qt `wkhtmltopdf` for PDF printing, verified with a test PDF
 - Optional official apps: Frappe HR, Education, Healthcare, CRM, Insights, Helpdesk, Learning (LMS)
 - Optional production setup: Nginx + Supervisor, starts automatically after reboot
@@ -79,7 +79,7 @@ For a new ERPNext installation, use a **fresh Ubuntu or Debian VM / server**.
 
 | Component | Recommendation |
 |---|---|
-| Operating System | Ubuntu 24.04 LTS, Ubuntu 26.04 LTS or Debian 13 (Ubuntu 26.10 works; LTS is recommended for production) |
+| Operating System | Ubuntu 24.04 LTS, Ubuntu 26.04 LTS (including 26.04.1), Debian 13, or Ubuntu 26.10 (works; LTS is recommended for production) |
 | CPU | 2+ cores recommended |
 | RAM | 4 GB minimum for basic testing; more is recommended for production (2 GB works with swap — the installer offers to create it) |
 | Disk | 40 GB+ recommended; 100 GB is a comfortable VM size (the installer stops below 3 GB free) |
@@ -95,7 +95,7 @@ This installer supports ERPNext **v15** and **v16** and selects the matching run
 | Runtime | ERPNext v15 | ERPNext v16 |
 |---|---|---|
 | Frappe branch | `version-15` | `version-16` |
-| Python | 3.10 (uv) | 3.14 (uv) |
+| Python | 3.11 (uv) | 3.14 (uv) |
 | Node.js | 18 | 24 |
 | MariaDB | 10.6.6+ | 11.8.x |
 | Yarn | 1.22 | 1.22 |
@@ -318,7 +318,18 @@ curl -4 -I --max-time 20 https://nodejs.org/dist/
 
 If only the second command works, IPv6 is broken in the VM. Then run the installer again — finished steps are not repeated.
 
-## 6.4 Logs
+## 6.4 Version Menu Not Visible (Ubuntu 26.04 / 26.04.1)
+
+Ubuntu 26.04 uses a newer `sudo`. Installer versions before **v4.0.3** stopped showing the screen text after switching to the Frappe user, so the `1 / 2` version menu stayed hidden. Press **Ctrl + C**, update and run again:
+
+```bash
+cd ~/green_easy_erpnext_installation
+git pull
+bash green_easy_erpnext_installer.sh --version   # must show 4.0.3 or newer
+bash green_easy_erpnext_installer.sh
+```
+
+## 6.5 Logs
 
 | What | Where |
 |---|---|
