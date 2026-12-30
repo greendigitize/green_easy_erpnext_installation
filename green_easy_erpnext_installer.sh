@@ -18,7 +18,7 @@ set -Eeuo pipefail
 #                       first and is never dropped or recreated.
 
 APP_NAME="Green ERPNext Installer"
-APP_VERSION="4.0.3"
+APP_VERSION="4.0.4"
 FRAPPE_REPO="https://github.com/frappe/frappe.git"
 ERPNEXT_REPO="https://github.com/frappe/erpnext.git"
 PAYMENTS_REPO="https://github.com/frappe/payments.git"
@@ -32,7 +32,9 @@ STATE_DIR="${HOME}/.green_easy_erpnext_installer"
 # hand-off. The sudo front-end process keeps holding it while the dedicated-user
 # child runs, so the child never re-opens the /tmp lock file as another user.
 if [[ "${GREEN_LOCK_INHERITED:-0}" != "1" ]]; then
-  exec 9>"$LOCK_FILE"
+  # Opened read-only: the file may belong to the other (login / Frappe) user.
+  [[ -e "$LOCK_FILE" ]] || : >"$LOCK_FILE"
+  exec 9<"$LOCK_FILE"
   flock -n 9 || {
     echo "Another Green ERPNext Installer process is already running." >&2
     echo "If you are sure no installer is running, remove: $LOCK_FILE" >&2
@@ -40,6 +42,8 @@ if [[ "${GREEN_LOCK_INHERITED:-0}" != "1" ]]; then
   }
 fi
 # Single stdout stream (no /dev/tty mirror) prevents duplicate prompts over SSH.
+# The real terminal stays available on fd 7/8 for the hand-off to the Frappe user.
+exec 7>&1 8>&2
 exec > >(tee -a "$LOG_FILE") 2>&1
 
 # ---------- global state ----------
@@ -476,7 +480,7 @@ setup_frappe_user() {
         unset p1 p2
         ok "Password updated for existing user: $FRAPPE_USER"
         ;;
-      3) exec bash "${BASH_SOURCE[0]}" "${ORIG_ARGS[@]}" ;;
+      3) GREEN_LOCK_INHERITED=1 exec bash "${BASH_SOURCE[0]}" "${ORIG_ARGS[@]}" >&7 2>&8 ;;
       4) echo "  Cancelled."; exit 0 ;;
       *) die "Invalid selection." ;;
     esac
@@ -511,11 +515,13 @@ setup_frappe_user() {
   sudo chmod 0755 "$bootstrap"
   info "Switching installer execution to $FRAPPE_USER."
   trap - EXIT
-  # stdin, stdout and stderr all go to the real terminal. With stdout left on the
-  # bootstrap log pipe, newer sudo builds (sudo-rs on Ubuntu 26.04+, use_pty)
-  # do not relay the child's menu text, so the version menu and prompts were
-  # invisible. The child writes its own log file.
-  exec sudo -iu "$FRAPPE_USER" env GREEN_DEDICATED_USER=1 GREEN_LOCK_INHERITED=1 GREEN_UI_OWNER=1 bash "$bootstrap" "${ORIG_ARGS[@]}" </dev/tty >/dev/tty 2>&1
+  # Hand over the ORIGINAL terminal descriptors (/dev/pts/N), never /dev/tty and
+  # never the log pipe. sudo 1.9.16 (Debian 13) does not recognise /dev/tty as the
+  # user's terminal: it switches the terminal to raw mode while the child still
+  # writes to it directly, giving staircase output and a dead Enter key. With the
+  # log pipe, sudo-rs (Ubuntu 26.04+) hides the menu. The child has its own log.
+  [[ -t 0 && -t 7 && -t 8 ]] || die "Run the installer directly in a terminal (bash green_easy_erpnext_installer.sh), without redirecting its input or output."
+  exec sudo -iu "$FRAPPE_USER" env GREEN_DEDICATED_USER=1 GREEN_LOCK_INHERITED=1 GREEN_UI_OWNER=1 bash "$bootstrap" "${ORIG_ARGS[@]}" >&7 2>&8
 }
 
 # ---------- fresh install: settings ----------
