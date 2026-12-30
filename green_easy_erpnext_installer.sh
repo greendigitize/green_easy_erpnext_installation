@@ -18,7 +18,7 @@ set -Eeuo pipefail
 #                       first and is never dropped or recreated.
 
 APP_NAME="Green ERPNext Installer"
-APP_VERSION="4.0.4"
+APP_VERSION="4.0.5"
 FRAPPE_REPO="https://github.com/frappe/frappe.git"
 ERPNEXT_REPO="https://github.com/frappe/erpnext.git"
 PAYMENTS_REPO="https://github.com/frappe/payments.git"
@@ -1367,6 +1367,25 @@ production_setup() {
   ok "Production services configured: Nginx + Supervisor (start automatically after reboot)."
 }
 
+# ---------- cleanup ----------
+# Runs only after a successful install/repair. Removes re-downloadable caches;
+# never touches the bench, env/, node_modules, sites, database, logs or backups.
+cleanup_temp_files() {
+  section "Cleaning temporary files"
+  local before after freed
+  before="$(df -Pk "$HOME" | awk 'NR==2 {print $4}')" || before=0
+  command -v uv >/dev/null 2>&1 && { timeout 300 uv cache clean >/dev/null 2>&1 || true; }
+  command -v yarn >/dev/null 2>&1 && { timeout 300 yarn cache clean >/dev/null 2>&1 || true; }
+  command -v npm >/dev/null 2>&1 && { timeout 300 npm cache clean --force >/dev/null 2>&1 || true; }
+  rm -rf "$HOME/.cache/pip" "$HOME/.cache/node-gyp" "$HOME/.nvm/.cache" 2>/dev/null || true
+  sudo apt-get clean >/dev/null 2>&1 || true
+  sudo rm -f /tmp/green_easy_erpnext_installer_reexec.sh 2>/dev/null || true
+  after="$(df -Pk "$HOME" | awk 'NR==2 {print $4}')" || after="$before"
+  freed=$(( (after - before) / 1024 ))
+  if (( freed < 0 )); then freed=0; fi
+  ok "Temporary download caches removed: ${freed} MB freed | Free disk now: $((after / 1024)) MB"
+}
+
 # ---------- final checks ----------
 final_checks() {
   section "Final health check"
@@ -1413,6 +1432,7 @@ final_checks() {
 
   STATE_STATUS="complete"
   mark_step "done"
+  cleanup_temp_files || true
 
   echo
   echo -e "${GREEN}${BOLD}"
