@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/ERPNext-v15%20%7C%20v16-2490EF" alt="ERPNext v15 | v16">
   <img src="https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04.1%20%7C%2026.10-E95420" alt="Ubuntu 24.04 | 26.04.1 | 26.10">
   <img src="https://img.shields.io/badge/Debian-13-A81D33" alt="Debian 13">
-  <img src="https://img.shields.io/badge/Installer-v4.0.3-2E7D32" alt="Installer v4.0.3">
+  <img src="https://img.shields.io/badge/Installer-v4.0.3-2E7D32" alt="Installer v4.0.4">
   <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
 </p>
 
